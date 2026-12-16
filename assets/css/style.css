@@ -198,7 +198,6 @@ h2::after { /* a rule that draws itself once, as the section arrives */
   display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 22px;
   padding-top: calc(var(--bar) + 28px); padding-bottom: 90px;
 }
-.specimen { order: -1; width: min(100%, 250px); margin: 0 auto; }
 .hero-copy { min-width: 0; }
 
 .sys { font-family: var(--mono); font-size: .78rem; color: var(--muted); margin-bottom: 18px; }
@@ -234,22 +233,6 @@ h2::after { /* a rule that draws itself once, as the section arrives */
 .boot { margin-top: 28px; font-family: var(--mono); font-size: .72rem; color: var(--muted); min-height: 5.4em; line-height: 1.8; }
 .boot b { color: var(--mint); font-weight: 400; }
 
-.frame { position: relative; padding: 16px; }
-.corner { position: absolute; width: 16px; height: 16px; border-color: var(--mint-line); border-style: solid; border-width: 0; }
-.corner.tl { left: 0; top: 0; border-left-width: 1px; border-top-width: 1px; }
-.corner.tr { right: 0; top: 0; border-right-width: 1px; border-top-width: 1px; }
-.corner.bl { left: 0; bottom: 0; border-left-width: 1px; border-bottom-width: 1px; }
-.corner.br { right: 0; bottom: 0; border-right-width: 1px; border-bottom-width: 1px; }
-#reaper { display: block; width: 100%; height: auto; overflow: visible; }
-#eyes { transition: transform .25s var(--ease); }
-.eye { transform-box: fill-box; transform-origin: center; animation: blink 8s infinite; }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.08); } }
-#reaper.awake #eyes { filter: url(#eyeglow) drop-shadow(0 0 6px var(--mint)); }
-#reaper.awake .eye { animation: none; transform: scale(1.5, 1.4); }
-
-.cap { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: .68rem; color: var(--muted); padding: 10px 16px 0; white-space: nowrap; }
-@media (max-width: 899px) { .cap span:last-child { display: none; } }
-
 .scroll-cue {
   position: absolute; left: var(--pad); bottom: 28px; display: flex; align-items: center; gap: 14px;
   font-family: var(--mono); font-size: .72rem; color: var(--muted);
@@ -259,9 +242,8 @@ h2::after { /* a rule that draws itself once, as the section arrives */
 .scroll-cue:hover { color: var(--ink); }
 
 @media (min-width: 900px) {
-  .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding-top: 48px; }
-  .specimen { order: 0; width: 100%; max-width: 380px; justify-self: end; margin: 0; }
-  .wordmark { font-size: clamp(3.6rem, 7.4vw, 7.2rem); }
+  .hero { padding-top: 48px; }
+  .wordmark { font-size: clamp(4rem, 9vw, 9rem); }
 }
 @media (min-width: 1024px) { .hero { padding-top: 40px; } }
 
