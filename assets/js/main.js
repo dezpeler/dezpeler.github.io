@@ -6,7 +6,6 @@
   if (!D) { return; }
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia('(pointer: fine)').matches;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -275,7 +274,7 @@
   }
   tick(); setInterval(tick, 1000);
 
-  /* ---------- hero: boot lines (never blocks content) + glitch + eyes ---------- */
+  /* ---------- hero: boot lines (never blocks content) + glitch ---------- */
   var boot = $('#boot');
   var lines = ['mounting archive', 'reading identity', 'opening log'];
   function addLine(t) { var d = document.createElement('div'); d.appendChild(document.createTextNode('> ' + t + ' ')); d.appendChild(h('b', { text: 'ok' })); boot.appendChild(d); }
@@ -288,22 +287,6 @@
     wm.addEventListener('mouseenter', function () { wm.classList.remove('glitch'); void wm.offsetWidth; wm.classList.add('glitch'); });
   }
 
-  var reaper = $('#reaper'), eyes = $('#eyes'), raf = 0, px = 0, py = 0;
-  if (!reduce && finePointer) {
-    window.addEventListener('pointermove', function (e) {
-      px = e.clientX; py = e.clientY;
-      if (raf) { return; }
-      raf = requestAnimationFrame(function () {
-        raf = 0;
-        var b = reaper.getBoundingClientRect();
-        var clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
-        var dx = clamp((px - (b.left + b.width / 2)) / window.innerWidth);
-        var dy = clamp((py - (b.top + b.height * .3)) / window.innerHeight);
-        eyes.style.transform = 'translate(' + (dx * 9).toFixed(2) + 'px,' + (dy * 6).toFixed(2) + 'px)';
-      });
-    }, { passive: true });
-  }
-
   /* ---------- terminal (hidden Easter egg) ---------- */
   var tm = $('#tm'), tout = $('#tout'), tin = $('#tin'), tbtn = $('#tbtn'), hist = [], hi = 0, root = document.documentElement;
   var themes = { mint: '#8AFFD0', ice: '#9CC9FF', amber: '#FFD08A' };
@@ -312,7 +295,7 @@
   function openT() { tm.hidden = false; tbtn.setAttribute('aria-expanded', 'true'); tin.focus(); if (!tout.childNodes.length) { say('dezpeler terminal. type "help" to begin.', 'dim'); } }
   function closeT() { tm.hidden = true; tbtn.setAttribute('aria-expanded', 'false'); tbtn.focus(); }
   var cmds = {
-    help: function () { say('commands:\n  whoami       who is this\n  about        the short version\n  interests    my world\n  projects     things I create\n  lab          what I am exploring\n  log          latest entries\n  contact      ways to reach me\n  goto <x>     ' + sections.join(' | ') + '\n  theme <x>    ' + Object.keys(themes).join(' | ') + '\n  time         how much of your day is gone\n  reaper       say hello\n  clear        clear the screen\n  exit         close', 'ok'); },
+    help: function () { say('commands:\n  whoami       who is this\n  about        the short version\n  interests    my world\n  projects     things I create\n  lab          what I am exploring\n  log          latest entries\n  contact      ways to reach me\n  goto <x>     ' + sections.join(' | ') + '\n  theme <x>    ' + Object.keys(themes).join(' | ') + '\n  time         how much of your day is gone\n  clear        clear the screen\n  exit         close', 'ok'); },
     whoami: function () { say(D.profile.alias + ' / ' + D.profile.realName + '\n' + D.profile.tagline); },
     about: function () { say(D.profile.intro); },
     interests: function () { D.interests.forEach(function (w) { say('- ' + w.name + ': ' + w.keys); }); },
@@ -332,16 +315,9 @@
       root.style.setProperty('--mint', c);
       root.style.setProperty('--mint-line', c + '61');
       root.style.setProperty('--mint-soft', c + '1F');
-      $$('#reaper stop[stop-color="#8AFFD0"], #reaper ellipse.eye').forEach(function (n) { if (n.hasAttribute('stop-color')) { n.setAttribute('stop-color', c); } else { n.setAttribute('fill', c); } });
       say('theme: ' + a[0], 'ok');
     },
     time: function () { say(dayPct.textContent + ' of your day has gone. it does not come back.', 'ok'); },
-    reaper: function () {
-      say('...', 'dim');
-      reaper.classList.add('awake');
-      setTimeout(function () { reaper.classList.remove('awake'); }, 2600);
-      say('it was always watching. time is the scariest thing.', 'ok');
-    },
     clear: function () { tout.textContent = ''; },
     exit: function () { closeT(); },
     sudo: function () { say('permission denied. some doors stay closed.', 'dim'); }
@@ -370,6 +346,6 @@
   });
 
   if (window.console && console.log) {
-    console.log('%cDEZ/ARCHIVE', 'color:#8AFFD0;font:600 14px monospace', '\nopen the terminal with ` and try: reaper');
+    console.log('%cDEZ/ARCHIVE', 'color:#8AFFD0;font:600 14px monospace', '\nopen the terminal with `');
   }
 })();
