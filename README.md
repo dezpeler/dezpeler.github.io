@@ -7,7 +7,7 @@ Personal site of Dezpeler (Thanakorn Nakju). Plain HTML, CSS and JavaScript. No 
 | File | What it is |
 | --- | --- |
 | `assets/js/data.js` | **All editable content**: profile, about records, interests, projects, lab, log, contact links. |
-| `index.html` | Page structure, SEO and Open Graph metadata, the hooded figure (inline SVG). |
+| `index.html` | Page structure, SEO and Open Graph metadata. |
 | `assets/css/style.css` | The design system. Colors and fonts are the variables at the top (`:root`). |
 | `assets/js/main.js` | Renders the content from `data.js`, plus navigation, clock, terminal. |
 | `assets/img/` | `favicon.svg`, `og.png` (the link-preview image). |
@@ -30,7 +30,7 @@ All of these are in `assets/js/data.js`.
 
 ## Easter egg
 
-Press <kbd>`</kbd> (or the `>_` button) to open the terminal. Try `help`, then `reaper`.
+Press <kbd>`</kbd> (or the `>_` button) to open the terminal. Try `help`, `time` or `theme ice`.
 
 ## Local preview
 
