@@ -28,6 +28,15 @@ All of these are in `assets/js/data.js`.
 - Type: Instrument Sans for reading, Geist Mono for system labels (both from Google Fonts, with system fallbacks).
 - Motion respects `prefers-reduced-motion`. Nothing blocks the content.
 
+## Motion
+
+No libraries. `assets/css/motion.css` + `assets/js/motion.js` sit on top of the static page and only switch on when an inline script in `index.html` adds `js-motion` (never for reduced-motion users).
+
+- **Intro:** ~1.8 s on a first visit, skippable (click, any key, or the button). Returning visitors within 7 days skip the overlay. If the motion script fails, `motion-fail` forces the final state after 3.5 s. Timings live in `CFG` at the top of `motion.js`.
+- **Transitions:** clicking a nav link plays a scene change (void circle, diagonal wipe, or short glitch). Scrolling stays native.
+- **Tiers:** `m2` desktop (full), `m1` touch/narrow (simpler fades, no parallax or tilt).
+- Terminal: `intro` replays the entrance.
+
 ## Easter egg
 
 Press <kbd>`</kbd> (or the `>_` button) to open the terminal. Try `help`, `time` or `theme ice`.
