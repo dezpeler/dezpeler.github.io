@@ -29,7 +29,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* Motion gate: runs before first paint. Reduced motion = no motion layer at all. */
+(function(){var d=document.documentElement,c=d.classList;
+try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){c.add('m0');return;}
+c.add('js-motion','pre',(matchMedia('(pointer: coarse)').matches||innerWidth<820)?'m1':'m2');
+setTimeout(function(){if(!window.__dezMotion){c.add('motion-fail');}},3500);
+var t=0;try{t=+localStorage.getItem('dez.intro')||0;}catch(e){}
+c.add(Date.now()-t<6048e5?'intro-quick':'intro-full');}catch(e){}})();
+</script>
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/motion.css">
 
 <script type="application/ld+json">
 {
@@ -48,6 +58,14 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="bg" aria-hidden="true"></div>
+
+<!-- Motion layers (inert unless motion.js runs) -->
+<div id="void" aria-hidden="true">
+  <p class="void-box"><span class="dot"></span>SYSTEM INITIALIZING...<span class="void-bar"></span></p>
+  <button class="void-skip" id="voidSkip" type="button" tabindex="-1">Skip intro</button>
+</div>
+<div id="voidScan" aria-hidden="true"></div>
+<div id="vt" aria-hidden="true"><i class="vt-edge"></i><i class="vt-fill"></i><b class="vt-bars"></b></div>
 
 <div class="shell">
 
@@ -202,5 +220,6 @@
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/motion.js"></script>
 </body>
 </html>
