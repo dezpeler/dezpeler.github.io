@@ -1,0 +1,179 @@
+/* ==========================================================================
+   THE DEZ ARCHIVE — motion layer
+   Every rule here is gated on .js-motion, which an inline script sets before
+   first paint (and never sets for prefers-reduced-motion). No JS or reduced
+   motion = the static page from style.css, untouched.
+   Tiers: .m2 = desktop (full), .m1 = touch / narrow (simplified).
+   Only transform, opacity and clip-path are animated (plus one small blur on
+   the wordmark, desktop only).
+   ========================================================================== */
+
+:root {
+  --m-ease: cubic-bezier(.2, .7, .2, 1);
+  --m-io: cubic-bezier(.7, 0, .3, 1);
+  --m-void: #05070A;
+}
+
+/* ---------- 1. intro overlay: The Void -> scan -> reveal ---------- */
+#void, #voidScan, #vt { display: none; }
+.js-motion.intro-full #void { display: grid; }
+.js-motion.intro-full #voidScan { display: block; }
+
+#void {
+  position: fixed; inset: 0; z-index: 140; place-items: center; cursor: pointer;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(138, 255, 208, .11), transparent 38%),
+    repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255, 255, 255, .018) 3px 4px),
+    var(--m-void);
+  clip-path: inset(0 0 0 0);
+  animation: voidFail 0s linear 4.6s forwards;
+}
+.void-box { font-family: var(--mono); font-size: .78rem; color: var(--muted); text-align: center; transition: opacity .25s; }
+.void-box .dot { animation: pulse 1.2s ease-in-out infinite; }
+.void-bar { display: block; width: 160px; max-width: 60vw; height: 1px; margin: 18px auto 0; background: var(--line-strong); position: relative; overflow: hidden; }
+.void-bar::after { content: ""; position: absolute; inset: 0; background: var(--mint); box-shadow: 0 0 10px var(--mint); transform-origin: left; transform: scaleX(0); animation: voidBar .9s var(--m-io) forwards; }
+.void-skip {
+  position: absolute; right: var(--pad); bottom: 28px; background: none; border: 1px solid var(--line-strong);
+  padding: 7px 14px; cursor: pointer; font-family: var(--mono); font-size: .74rem; color: var(--muted);
+  transition: color .25s, border-color .25s;
+}
+.void-skip:hover, .void-skip:focus-visible { color: var(--mint); border-color: var(--mint); }
+
+#voidScan {
+  position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 141; pointer-events: none;
+  background: var(--mint); box-shadow: 0 0 18px 2px var(--mint-line); opacity: 0;
+}
+.iv-2 #void { animation: voidWipe .7s var(--m-io) forwards, voidFail 0s linear 4.6s forwards; }
+.iv-2 #voidScan { animation: scanDown .7s var(--m-io) forwards; }
+.iv-2 .void-box, .iv-2 .void-skip { opacity: 0; }
+.iv-skip #void { opacity: 0; transition: opacity .2s; }
+.iv-skip #voidScan, .iv-done #void, .iv-done #voidScan { display: none !important; }
+
+@keyframes voidBar { to { transform: scaleX(1); } }
+@keyframes voidWipe { to { clip-path: inset(100% 0 0 0); } }
+@keyframes scanDown { 0% { opacity: 1; transform: translateY(0); } 92% { opacity: 1; } 100% { opacity: 0; transform: translateY(100vh); } }
+@keyframes voidFail { to { visibility: hidden; opacity: 0; pointer-events: none; } }
+
+/* ---------- 2. hero choreography (starts when .boot-go lands) ---------- */
+.js-motion :is(.sys, .intro, .daybar, .boot, .scroll-cue, .rail-foot) {
+  transition: opacity .8s var(--m-ease) calc(var(--d, 0) * 1ms), transform .8s var(--m-ease) calc(var(--d, 0) * 1ms), letter-spacing .9s var(--m-ease) calc(var(--d, 0) * 1ms);
+}
+.js-motion .rail-nav li { transition: opacity .7s var(--m-ease) calc(var(--d, 0) * 1ms), transform .7s var(--m-ease) calc(var(--d, 0) * 1ms); }
+.js-motion .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.js-motion .ch { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .02em .1em; margin: 0 -.02em -.1em; }
+.js-motion :is(.ch, .w) > i, .js-motion .wi { display: inline-block; font-style: normal; }
+.js-motion .ch > i { transition: transform .95s var(--m-ease) calc(var(--c, 0) * 55ms + 80ms), opacity .6s linear calc(var(--c, 0) * 55ms + 80ms), filter .9s var(--m-ease) calc(var(--c, 0) * 55ms + 80ms); }
+.js-motion .statement .wi { transition: transform .85s var(--m-ease) calc(var(--w, 0) * 70ms + 520ms); }
+
+.pre:not(.boot-go):not(.motion-fail) :is(.sys, .intro, .daybar, .boot, .scroll-cue, .rail-foot) { opacity: 0; transform: translate3d(0, 12px, 0); }
+.pre:not(.boot-go):not(.motion-fail) .rail-nav li { opacity: 0; transform: translate3d(-14px, 0, 0); }
+.pre:not(.boot-go):not(.motion-fail) .ch > i { transform: translate3d(0, 112%, 0); opacity: 0; }
+.pre:not(.boot-go):not(.motion-fail) .statement .wi { transform: translate3d(0, 112%, 0); }
+.m2.pre:not(.boot-go):not(.motion-fail) .ch > i { filter: blur(7px); }
+.m2.pre:not(.boot-go):not(.motion-fail) .sys { letter-spacing: .12em; }
+@media (max-width: 1023px) { .pre:not(.boot-go):not(.motion-fail) .rail-nav li { transform: none; } }
+
+/* ---------- 3. section heads: word masks, tracking, digital scan ---------- */
+.js-motion .sec h2 .wi { display: inline-block; transform: translate3d(0, 108%, 0); transition: transform .85s var(--m-ease) calc(var(--w, 0) * 70ms + 140ms); }
+.js-motion .sec.in h2 .wi { transform: none; }
+.js-motion .path { transition: opacity .8s var(--m-ease), letter-spacing .9s var(--m-ease); opacity: 0; }
+.m2 .path { letter-spacing: .14em; }
+.js-motion .sec.in .path { opacity: 1; letter-spacing: 0; }
+.js-motion .sec-head { position: relative; }
+.js-motion .sec-head::before { /* Digital Scan: one thin line passes over the heading as it arrives */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 100%; pointer-events: none; opacity: 0;
+  background: linear-gradient(transparent 90%, var(--mint) 97%, transparent); transform: translateY(-100%);
+}
+.js-motion .sec.in .sec-head::before { animation: dscan 1.1s var(--m-ease) .1s 1 both; }
+@keyframes dscan { 0% { opacity: 0; transform: translateY(-100%); } 20% { opacity: .75; } 100% { opacity: 0; transform: translateY(0); } }
+
+/* ---------- 4. scroll reveals (attributes are added and removed by motion.js) ---------- */
+.js-motion [data-r] {
+  opacity: 0;
+  transition: opacity .8s var(--m-ease) calc(var(--ri, 0) * 80ms), transform .9s var(--m-ease) calc(var(--ri, 0) * 80ms), clip-path 1s var(--m-io) calc(var(--ri, 0) * 80ms);
+}
+.js-motion [data-r="up"] { transform: translate3d(0, 22px, 0); }
+.js-motion [data-r="mask"] { clip-path: inset(0 0 100% 0); transform: scale(1.04); transform-origin: 50% 100%; }
+.js-motion [data-r].r-in { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+.m1 [data-r="up"] { transform: translate3d(0, 12px, 0); }
+.m1 [data-r="mask"] { clip-path: none; transform: none; }
+.js-motion .entry { animation: none; }
+.js-motion .feed::before { transform-origin: top; transform: scaleY(var(--fp, 1)); }
+.js-motion .pv svg { transition: transform 1.2s var(--m-ease); }
+.m2 .pv svg { transform: scale(1.12); }
+.m2 .r-in .pv svg, .m2 .project:not([data-r]) .pv svg { transform: none; }
+
+/* ---------- 5. temporal parallax layer ---------- */
+.bg-depth {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 288px); will-change: transform;
+  background:
+    linear-gradient(to right, rgba(138, 255, 208, .05) 1px, transparent 1px) 0 0 / 288px 288px,
+    linear-gradient(to bottom, rgba(138, 255, 208, .05) 1px, transparent 1px) 0 0 / 288px 288px;
+}
+.m1 .bg-depth, .m0 .bg-depth { display: none; }
+
+/* ---------- 6. scene transitions (nav clicks): Void / Wipe / Glitch / Fade ---------- */
+.js-motion #vt { display: block; position: fixed; inset: 0; z-index: 150; visibility: hidden; pointer-events: none; }
+.js-motion #vt.on { visibility: visible; pointer-events: auto; }
+.vt-fill, .vt-edge { position: absolute; inset: 0; display: block; clip-path: circle(0px at 50% 50%); }
+.vt-fill { background: var(--m-void); }
+.vt-edge { background: var(--mint); box-shadow: 0 0 40px var(--mint-soft); }
+.vt-bars { position: absolute; inset: 0; display: block; opacity: 0; }
+.vt-bars s { position: absolute; left: -4%; right: -4%; display: block; text-decoration: none; background: var(--mint); mix-blend-mode: screen; opacity: .28; }
+.vt-bars s:nth-child(2n) { background: var(--violet); opacity: .3; }
+
+.memg { animation: memg .32s steps(4) 1; }
+@keyframes memg {
+  0%   { transform: translate3d(-6px, 0, 0); text-shadow: 3px 0 rgba(156, 140, 201, .8), -3px 0 rgba(138, 255, 208, .8); }
+  30%  { transform: translate3d(5px, 0, 0);  text-shadow: -3px 0 rgba(156, 140, 201, .8), 3px 0 rgba(138, 255, 208, .8); }
+  60%  { transform: translate3d(-2px, 0, 0); text-shadow: 2px 0 rgba(156, 140, 201, .6), -2px 0 rgba(138, 255, 208, .6); }
+  100% { transform: none; text-shadow: none; }
+}
+.arrive { transform-origin: 0 0; animation: push .8s var(--m-ease) 1; }
+@keyframes push { from { transform: scale(1.025); } to { transform: none; } }
+
+/* ---------- 7. micro-interactions ---------- */
+.js-motion .rail-clock .dot, .js-motion .status[data-s="live"]::before { animation: pulse 2.4s ease-in-out infinite; }
+@media (min-width: 1024px) {
+  .js-motion .rail-nav a { transition: color .25s, transform .4s var(--m-ease); }
+  .js-motion .rail-nav a.on { transform: translate3d(6px, 0, 0); }
+}
+.js-motion .btn:active, .js-motion .tbtn:active, .js-motion .menu-btn:active { scale: .97; }
+
+.m2 .btn, .m2 .tbtn, .m2 .menu-btn { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0); transition-property: background, color, box-shadow, border-color, transform; }
+.m2 .btn { position: relative; overflow: hidden; z-index: 0; background: transparent; }
+.m2 .btn::before { /* directional fill: it drains toward the edge the pointer entered from */
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--mint);
+  transform-origin: 0 50%; transition: transform .45s var(--m-io);
+}
+.m2 .btn[data-from="r"]::before { transform-origin: 100% 50%; }
+.m2 .btn[data-from="t"]::before { transform-origin: 50% 0; }
+.m2 .btn[data-from="b"]::before { transform-origin: 50% 100%; }
+.m2 .btn:not([data-from="t"]):not([data-from="b"]):hover::before { transform: scaleX(0); }
+.m2 .btn[data-from="t"]:hover::before, .m2 .btn[data-from="b"]:hover::before { transform: scaleY(0); }
+.m2 .btn { color: var(--bg); transition: color .3s, box-shadow .25s, transform .25s; }
+.m2 .btn:hover { color: var(--mint); }
+
+.m2 .project:not(.slot) { position: relative; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s var(--m-ease), border-color .3s; }
+.m2 .project:not(.slot)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(280px circle at var(--sx, 50%) var(--sy, 50%), rgba(138, 255, 208, .09), transparent 62%);
+}
+.m2 .project:not(.slot):hover::after { opacity: 1; }
+.m2 .world .art svg { transition: scale .8s var(--m-ease); }
+.m2 .world:hover .art svg { scale: 1.04; }
+
+.m2 .plinks a, .m2 .entry a {
+  border-bottom: 0; padding-bottom: 2px;
+  background: linear-gradient(var(--mint), var(--mint)) 0 100% / 0 1px no-repeat, linear-gradient(var(--mint-line), var(--mint-line)) 0 100% / 100% 1px no-repeat;
+  transition: background-size .4s var(--m-ease);
+}
+.m2 .plinks a:hover, .m2 .entry a:hover { background-size: 100% 1px, 100% 1px; }
+
+/* ---------- 8. safety nets ---------- */
+.motion-fail :is(.sys, .intro, .daybar, .boot, .scroll-cue, .rail-foot, .rail-nav li, .ch > i, .wi, [data-r]) {
+  opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; letter-spacing: normal;
+}
+.motion-fail .path { opacity: 1; letter-spacing: 0; }
+.motion-fail #void, .motion-fail #voidScan, .motion-fail #vt { display: none !important; }
+@media (prefers-reduced-motion: reduce) { #void, #voidScan, #vt, .bg-depth { display: none !important; } }

@@ -217,6 +217,7 @@
       if (safeHref(l.link)) { li.appendChild(h('a', { href: l.link, target: '_blank', rel: 'noopener noreferrer', text: 'open link' })); }
       feed.appendChild(li);
     });
+    if (window.DezMotion) { window.DezMotion.tag(feed); }
   }
   chips.addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) { return; }
@@ -270,7 +271,7 @@
     railClock.textContent = fmt ? fmt.format(now) : pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
     var frac = (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) / 86400;
     dayFill.style.width = (frac * 100).toFixed(2) + '%';
-    dayPct.textContent = (frac * 100).toFixed(1) + '%';
+    if (!window.__dezCount) { dayPct.textContent = (frac * 100).toFixed(1) + '%'; } /* motion.js counts it up once */
   }
   tick(); setInterval(tick, 1000);
 
@@ -278,14 +279,17 @@
   var boot = $('#boot');
   var lines = ['mounting archive', 'reading identity', 'opening log'];
   function addLine(t) { var d = document.createElement('div'); d.appendChild(document.createTextNode('> ' + t + ' ')); d.appendChild(h('b', { text: 'ok' })); boot.appendChild(d); }
-  if (reduce) { lines.forEach(addLine); }
-  else { lines.forEach(function (t, i) { setTimeout(function () { addLine(t); }, 350 + i * 320); }); }
-
-  var wm = $('.wordmark');
-  if (!reduce) {
-    setTimeout(function () { wm.classList.add('glitch'); }, 500);
+  var wm = $('.wordmark'), started = false;
+  function startHero() {
+    if (started) { return; } started = true;
+    if (reduce) { lines.forEach(addLine); return; }
+    lines.forEach(function (t, i) { setTimeout(function () { addLine(t); }, 350 + i * 320); });
+    setTimeout(function () { wm.classList.add('glitch'); }, 900);
     wm.addEventListener('mouseenter', function () { wm.classList.remove('glitch'); void wm.offsetWidth; wm.classList.add('glitch'); });
   }
+  /* motion.js fires dez:boot when the intro hands over; the timeout means the hero never waits on it */
+  if (reduce) { startHero(); }
+  else { document.addEventListener('dez:boot', startHero); setTimeout(startHero, 4000); }
 
   /* ---------- terminal (hidden Easter egg) ---------- */
   var tm = $('#tm'), tout = $('#tout'), tin = $('#tin'), tbtn = $('#tbtn'), hist = [], hi = 0, root = document.documentElement;
@@ -295,7 +299,7 @@
   function openT() { tm.hidden = false; tbtn.setAttribute('aria-expanded', 'true'); tin.focus(); if (!tout.childNodes.length) { say('dezpeler terminal. type "help" to begin.', 'dim'); } }
   function closeT() { tm.hidden = true; tbtn.setAttribute('aria-expanded', 'false'); tbtn.focus(); }
   var cmds = {
-    help: function () { say('commands:\n  whoami       who is this\n  about        the short version\n  interests    my world\n  projects     things I create\n  lab          what I am exploring\n  log          latest entries\n  contact      ways to reach me\n  goto <x>     ' + sections.join(' | ') + '\n  theme <x>    ' + Object.keys(themes).join(' | ') + '\n  time         how much of your day is gone\n  clear        clear the screen\n  exit         close', 'ok'); },
+    help: function () { say('commands:\n  whoami       who is this\n  about        the short version\n  interests    my world\n  projects     things I create\n  lab          what I am exploring\n  log          latest entries\n  contact      ways to reach me\n  goto <x>     ' + sections.join(' | ') + '\n  theme <x>    ' + Object.keys(themes).join(' | ') + '\n  time         how much of your day is gone\n  intro        replay the entrance\n  clear        clear the screen\n  exit         close', 'ok'); },
     whoami: function () { say(D.profile.alias + ' / ' + D.profile.realName + '\n' + D.profile.tagline); },
     about: function () { say(D.profile.intro); },
     interests: function () { D.interests.forEach(function (w) { say('- ' + w.name + ': ' + w.keys); }); },
@@ -307,7 +311,10 @@
       var t = (a[0] || '').replace('#', '');
       if (sections.indexOf(t) < 0) { say('usage: goto ' + sections.join(' | '), 'dim'); return; }
       var el = document.getElementById(t);
-      if (el) { el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); say('> ' + t, 'ok'); }
+      if (el) {
+        if (window.DezMotion) { window.DezMotion.travel(t); } else { el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+        say('> ' + t, 'ok');
+      }
     },
     theme: function (a) {
       var c = themes[a[0]];
@@ -317,6 +324,7 @@
       root.style.setProperty('--mint-soft', c + '1F');
       say('theme: ' + a[0], 'ok');
     },
+    intro: function () { try { localStorage.removeItem('dez.intro'); } catch (e) {} say('replaying the intro...', 'ok'); setTimeout(function () { location.reload(); }, 400); },
     time: function () { say(dayPct.textContent + ' of your day has gone. it does not come back.', 'ok'); },
     clear: function () { tout.textContent = ''; },
     exit: function () { closeT(); },
